@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>印尼地毯生成器 · 梧桐岛老罗</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1208;--paper:#fdf8f0;--parchment:#f5ede0;
+  --rust:#b5451b;--rust-light:#f9ede6;--rust-mid:#e07050;
+  --teal:#1a6b5e;--teal-light:#e4f0ee;
+  --gold:#c9950a;--gold-light:#fdf3da;--gold-dark:#8a6500;
+  --muted:#7a6f5e;--border:#ddd0bc;--shadow:rgba(26,18,8,0.1);
+}
+html,body{height:100%;font-family:'Noto Sans SC',sans-serif;background:var(--paper);color:var(--ink)}
+
+/* ─── PAGE SYSTEM ─── */
+.page{display:none;min-height:100vh;animation:fadeIn 0.35s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── HOME PAGE ─── */
+#home{background:var(--paper);position:relative;overflow:hidden}
+
+.home-bg-pattern{
+  position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;
+  background-image:
+    repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(197,98,43,0.025) 40px, rgba(197,98,43,0.025) 41px),
+    repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(197,98,43,0.025) 40px, rgba(197,98,43,0.025) 41px);
+}
+
+.home-content{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 24px 120px}
+
+.home-hero{padding:60px 0 40px;text-align:center}
+.home-eyebrow{font-size:11px;letter-spacing:3px;color:var(--rust);text-transform:uppercase;margin-bottom:20px;font-weight:500}
+.home-title{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:8px}
+.home-title em{font-style:italic;color:var(--rust)}
+.home-subtitle-zh{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--muted);margin-bottom:28px;letter-spacing:1px}
+.home-divider{width:60px;height:2px;background:linear-gradient(90deg,var(--rust),var(--gold));margin:0 auto 28px;border-radius:1px}
+
+.home-meta-card{background:#fff;border:0.5px solid var(--border);border-radius:14px;padding:20px 28px;display:inline-flex;gap:32px;box-shadow:0 2px 16px var(--shadow)}
+.meta-item{text-align:center}
+.meta-label{font-size:10px;color:var(--muted);letter-spacing:0.5px;margin-bottom:4px}
+.meta-value{font-size:14px;font-weight:500;color:var(--ink)}
+
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0}
+.stat-card{background:#fff;border:0.5px solid var(--border);border-radius:12px;padding:18px 12px;text-align:center;box-shadow:0 1px 8px var(--shadow)}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--rust)}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px}
+
+.home-section-title{font-family:'Noto Serif SC',serif;font-size:13px;font-weight:600;color:var(--ink);letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.home-section-title::after{content:'';flex:1;height:0.5px;background:var(--border)}
+
+/* THEME TABS */
+.theme-tabs{display:flex;flex-direction:column;gap:10px}
+.theme-btn{
+  background:#fff;border:0.5px solid var(--border);border-radius:12px;
+  padding:18px 20px;cursor:pointer;text-align:left;
+  transition:all 0.2s;box-shadow:0 1px 6px var(--shadow);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.theme-btn:hover{border-color:var(--rust);box-shadow:0 3px 16px rgba(181,69,27,0.15);transform:translateY(-1px)}
+.theme-btn:active{transform:translateY(0)}
+.theme-btn-left{display:flex;align-items:center;gap:14px}
+.theme-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.theme-icon-1{background:var(--rust-light)}
+.theme-icon-2{background:var(--teal-light)}
+.theme-icon-3{background:var(--gold-light)}
+.theme-name{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.theme-name-zh{font-size:11px;color:var(--muted)}
+.theme-count{font-size:12px;font-weight:600;color:var(--rust);background:var(--rust-light);padding:4px 10px;border-radius:20px}
+.theme-arrow{font-size:16px;color:var(--muted);margin-left:6px}
+
+/* ─── LIST PAGE ─── */
+#list{background:var(--paper)}
+.list-header{background:var(--ink);padding:0;position:sticky;top:0;z-index:100}
+.list-header-inner{max-width:600px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.back-btn{background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.2);color:#fff;width:36px;height:36px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:background 0.2s}
+.back-btn:hover{background:rgba(255,255,255,0.2)}
+.list-header-text{flex:1}
+.list-header-title{font-size:15px;font-weight:500;color:#fff}
+.list-header-sub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:1px}
+.list-theme-badge{font-size:11px;padding:4px 12px;border-radius:20px;font-weight:500}
+
+.list-body{max-width:600px;margin:0 auto;padding:16px 20px 60px}
+.list-section-label{font-size:11px;color:var(--muted);letter-spacing:0.5px;margin:16px 0 10px;font-weight:500}
+
+.entry-card{
+  background:#fff;border:0.5px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin-bottom:8px;cursor:pointer;
+  display:flex;align-items:center;gap:12px;
+  transition:all 0.18s;box-shadow:0 1px 4px var(--shadow);
+}
+.entry-card:hover{border-color:var(--rust);box-shadow:0 3px 12px rgba(181,69,27,0.12);transform:translateX(3px)}
+.entry-num{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.entry-info{flex:1;min-width:0}
+.entry-title{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-hook{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.entry-arrow{font-size:14px;color:var(--border);flex-shrink:0}
+
+/* ─── DETAIL PAGE ─── */
+#detail{background:var(--parchment)}
+.detail-header{background:var(--ink);position:sticky;top:0;z-index:100}
+.detail-header-inner{max-width:640px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+.detail-header-title{font-size:14px;font-weight:500;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.detail-body{max-width:640px;margin:0 auto;padding:20px 20px 80px}
+
+.detail-hero{background:#fff;border-radius:16px;border:0.5px solid var(--border);overflow:hidden;margin-bottom:16px;box-shadow:0 2px 12px var(--shadow)}
+.detail-hero-top{background:var(--ink);padding:18px 22px}
+.detail-num-badge{font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:1px;margin-bottom:6px}
+.detail-main-title{font-family:'Playfair Display',serif;font-size:18px;color:#fff;line-height:1.35}
+.detail-main-title-zh{font-size:12px;color:rgba(255,255,255,0.6);margin-top:4px}
+.detail-theme-row{display:flex;gap:8px;margin-top:12px}
+.detail-badge{font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);border:0.5px solid rgba(255,255,255,0.2)}
+
+/* HOOK BOX */
+.hook-section{padding:18px 22px;border-bottom:0.5px solid var(--border)}
+.sec-label{font-size:10px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sec-label-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.hook-inner{background:var(--rust-light);border-left:3px solid var(--rust);border-radius:0 8px 8px 0;padding:12px 14px}
+.hook-action{font-size:11px;color:var(--rust);margin-bottom:6px;font-weight:500}
+.hook-vo{font-size:13.5px;font-style:italic;color:var(--ink);font-weight:500;line-height:1.5}
+.hook-trans{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+
+/* SEGMENTS */
+.segs-section{padding:18px 22px;border-bottom:0.5px solid var(--border)}
+.seg-grid{display:flex;flex-direction:column;gap:10px;margin-top:0}
+.seg-item{border-radius:10px;padding:14px}
+.seg-item-a{background:var(--teal-light);border:0.5px solid #a8d4cc}
+.seg-item-b{background:var(--gold-light);border:0.5px solid #d4be78}
+.seg-item-c{background:#f0ece6;border:0.5px solid var(--border)}
+.seg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.seg-tag{font-size:10px;font-weight:700;letter-spacing:0.5px}
+.seg-tag-a{color:var(--teal)}
+.seg-tag-b{color:var(--gold-dark)}
+.seg-tag-c{color:#5a5249}
+.seg-time{font-size:10px;color:var(--muted);background:rgba(255,255,255,0.6);padding:2px 8px;border-radius:10px}
+.seg-vo{font-size:12.5px;font-style:italic;color:var(--ink);line-height:1.65;margin-bottom:6px}
+.seg-trans{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.seg-prompt{background:rgba(255,255,255,0.7);border-radius:8px;padding:10px 12px;border:0.5px solid rgba(255,255,255,0.9)}
+.seg-prompt-label{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:0.5px;margin-bottom:5px}
+.seg-prompt-text{font-size:11px;line-height:1.65;color:#3a332a}
+
+/* FULL VO */
+.vo-section{padding:18px 22px;border-bottom:0.5px solid var(--border)}
+.vo-full-box{background:#f0f7f5;border-radius:10px;padding:14px 16px;border:0.5px solid #a8d4cc}
+.vo-full-text{font-size:13px;line-height:1.85;color:var(--ink);font-style:italic}
+.vo-full-trans{font-size:11px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:0.5px solid #a8d4cc;line-height:1.6}
+
+/* COVER */
+.cover-section{padding:18px 22px;border-bottom:0.5px solid var(--border)}
+.cover-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cover-box{background:#f8f5f0;border-radius:10px;padding:12px 14px;border:0.5px solid var(--border)}
+.cover-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:0.4px;margin-bottom:6px}
+.cover-text{font-size:11.5px;line-height:1.65;color:var(--ink)}
+.cover-title-text{font-size:13px;font-weight:600;color:var(--rust);line-height:1.4}
+.cover-title-sub{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* DESC + TAGS + CTA */
+.desc-section,.tags-section,.cta-section{padding:18px 22px;border-bottom:0.5px solid var(--border)}
+.desc-section:last-child,.tags-section:last-child,.cta-section:last-child{border-bottom:none}
+.desc-box{background:#f8f5f0;border-radius:10px;padding:14px;border:0.5px solid var(--border)}
+.desc-text{font-size:12.5px;line-height:1.8;color:var(--ink)}
+.desc-trans{font-size:11px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border);line-height:1.6}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.tag-pill{background:var(--gold-light);border:0.5px solid #d4be78;color:var(--gold-dark);font-size:11px;padding:4px 11px;border-radius:20px}
+.cta-box{background:var(--rust-light);border-radius:10px;padding:14px 16px;border:0.5px solid #e8bfaf}
+.cta-q{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.cta-sub{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME PAGE ═══════════════ -->
+<div id="home" class="page active">
+  <div class="home-bg-pattern"></div>
+  <div class="home-content">
+    <div class="home-hero">
+      <div class="home-eyebrow">TikTok Indonesia · Home Decor</div>
+      <div class="home-title">印尼地毯<em>生成器</em></div>
+      <div class="home-subtitle-zh">Karpet Indonesia Content Generator</div>
+      <div class="home-divider"></div>
+      <div class="home-meta-card">
+        <div class="meta-item">
+          <div class="meta-label">制作人</div>
+          <div class="meta-value">梧桐岛老罗</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">日期</div>
+          <div class="meta-value">2026年4月</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">平台</div>
+          <div class="meta-value">TikTok ID</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-stats">
+      <div class="stat-card">
+        <div class="stat-num">66</div>
+        <div class="stat-label">内容条目</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">3</div>
+        <div class="stat-label">主题方向</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">30s</div>
+        <div class="stat-label">视频时长</div>
+      </div>
+    </div>
+
+    <div class="home-section-title">选择主题方向</div>
+    <div class="theme-tabs">
+      <button class="theme-btn" onclick="openTheme(1)">
+        <div class="theme-btn-left">
+          <div class="theme-icon theme-icon-1">🏠</div>
+          <div>
+            <div class="theme-name">情境共鸣系列</div>
+            <div class="theme-name-zh">Seri Situasi & Emosi · 婆婆/客人突然来</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="theme-count">20条</div>
+          <div class="theme-arrow">›</div>
+        </div>
+      </button>
+      <button class="theme-btn" onclick="openTheme(2)">
+        <div class="theme-btn-left">
+          <div class="theme-icon theme-icon-2">✨</div>
+          <div>
+            <div class="theme-name">改造对比系列</div>
+            <div class="theme-name-zh">Seri Transformasi · 前后视觉冲击</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="theme-count">25条</div>
+          <div class="theme-arrow">›</div>
+        </div>
+      </button>
+      <button class="theme-btn" onclick="openTheme(3)">
+        <div class="theme-btn-left">
+          <div class="theme-icon theme-icon-3">💛</div>
+          <div>
+            <div class="theme-name">聪明省钱系列</div>
+            <div class="theme-name-zh">Seri Hemat Pintar · 价值感种草</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="theme-count">21条</div>
+          <div class="theme-arrow">›</div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LIST PAGE ═══════════════ -->
+<div id="list" class="page">
+  <div class="list-header">
+    <div class="list-header-inner">
+      <button class="back-btn" onclick="goHome()">‹</button>
+      <div class="list-header-text">
+        <div class="list-header-title" id="list-title">情境共鸣系列</div>
+        <div class="list-header-sub" id="list-sub">20 条内容</div>
+      </div>
+      <div class="list-theme-badge" id="list-badge">🏠</div>
+    </div>
+  </div>
+  <div class="list-body" id="list-body"></div>
+</div>
+
+<!-- ═══════════════ DETAIL PAGE ═══════════════ -->
+<div id="detail" class="page">
+  <div class="detail-header">
+    <div class="detail-header-inner">
+      <button class="back-btn" onclick="goList()">‹</button>
+      <div class="detail-header-title" id="detail-header-title">内容详情</div>
+    </div>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+</div>
+
+<script>
+// ─── DATA ───
+const themes = {
+  1: {
+    name:'情境共鸣系列', nameId:'Seri Situasi & Emosi', icon:'🏠',
+    badgeColor:'#b5451b', badgeBg:'#f9ede6',
+    entries: [
+      {title:'Mertua Tiba-Tiba Datang',titleZh:'婆婆突然来了',hook:'"Mertua tiba-tiba datang... dan ini yang mereka lihat pertama kali."',hookZh:'「婆婆突然来了……这是他们第一眼看到的东西。」',hookAction:'Perempuan berdiri di depan pintu, ekspresi panik ringan, tatapan ke arah karpet ruang tamu.',
+      segs:[
+        {tag:'A',time:'0–10 detik',vo:'"Kemarin aku panik banget, tamu penting datang tiba-tiba. Langsung aku gelar karpet baru ini di ruang tamu."',voZh:'「昨天我超级慌，重要客人突然登门。我立马把这块新地毯铺在客厅。」',prompt:'Wanita Muslim Indonesia, hijab krem, menggelar karpet coklat mewah bermotif geometris di ruang tamu minimalis. Gerakan tangan cepat tapi lembut. Kamera mengikuti tangannya. Natural lighting, warm tone. 10 detik.'},
+        {tag:'B',time:'11–20 detik',vo:'"Serius, begitu digelar, ruangannya langsung beda vibenya. Kayak rumah orang kaya, padahal harganya nggak bikin nangis."',voZh:'「真的，铺上之后整个空间感完全不同了。像有钱人家，但价格根本不心疼。」',prompt:'Close-up karpet bermotif geometris coklat keemasan. Kamera perlahan mundur, reveal ruangan rapi dan hangat. Wanita berdiri di tepi karpet, senyum kecil puas. Cahaya sore. Cinematic, warm. 10 detik.'},
+        {tag:'C',time:'21–30 detik',vo:'"Mertua langsung nanya, Ini karpet baru? Bagus banget! — dan aku cuma senyum tipis. Link ada di bio ya, stok terbatas!"',voZh:'「婆婆直接问，这是新地毯吗？好漂亮！——我只是淡淡一笑。链接在主页，库存有限！」',prompt:'Dua wanita Muslim Indonesia, ibu mertua menunjuk karpet dengan ekspresi kagum. Wanita muda senyum percaya diri. Kamera dari karpet naik ke wajah keduanya. Warm indoor light. 10 detik.'}
+      ],
+      voFull:'"Mertua tiba-tiba datang... dan ini yang mereka lihat pertama kali. Kemarin aku panik banget, tamu penting datang tiba-tiba. Langsung aku gelar karpet baru ini di ruang tamu. Serius, begitu digelar, ruangannya langsung beda vibenya. Kayak rumah orang kaya, padahal harganya nggak bikin nangis. Mertua langsung nanya, Ini karpet baru? Bagus banget! — dan aku cuma senyum tipis. Link ada di bio ya, stok terbatas!"',
+      voFullZh:'「婆婆突然来了……这是他们第一眼看到的东西。昨天我超级慌，重要客人突然登门。我立马把这块新地毯铺在客厅。真的，铺上之后整个空间感完全不同了。像有钱人家，但价格根本不心疼。婆婆直接问，这是新地毯吗？好漂亮！——我只是淡淡一笑。链接在主页，库存有限！」',
+      coverPrompt:'Karpet coklat mewah bermotif geometris di ruang tamu, tekstur jelas, pencahayaan natural hangat. Teks overlay: "Mertua Datang?" dalam font serif tebal, pojok kiri atas. Wanita hijab berdiri di tepi karpet. Rasio 9:16.',
+      coverTitle:'"Mertua Datang? Karpet Ini yang Selamatkan Aku 😅"',
+      coverTitleZh:'「婆婆要来？全靠这块地毯救了我 😅」',
+      desc:'Siapa yang relate? 😅 Tamu mendadak = panik mode ON. Tapi ternyata satu karpet bisa ubah suasana ruang tamu dalam hitungan detik. Nggak perlu renovasi, nggak perlu budget besar. Cek link di bio untuk dapatkan harga spesial hari ini 🏠✨',
+      descZh:'谁有同感？😅 突然来客 = 慌慌模式。但一块地毯能在几秒内改变客厅氛围。不用装修，不用大预算。点主页链接获取今日特价 🏠✨',
+      tags:['#karpetmurah','#dekorasirumah','#rumahminimalis','#tipsrumah','#karpetmewah','#homedecorindo','#fyp','#fypindonesia','#tiktokindonesia','#belanjarumah'],
+      cta:'"Kalian tim karpet bermotif atau polos? Komen di bawah! 👇"',
+      ctaZh:'「你们是花纹地毯派还是纯色派？评论区见！」'},
+
+      {title:'Teman Arisan Berkunjung',titleZh:'闺蜜聚会来家里',hook:'"Bestie mau main ke rumah... aku lihat lantai, terus panik sebentar."',hookZh:'「闺蜜要来家里……我看了看地板，慌了一秒。」',hookAction:'Wanita melirik lantai ruang tamu dengan ekspresi khawatir, lalu senyum punya ide.',
+      segs:[
+        {tag:'A',time:'0–10 detik',vo:'"Bestie aku yang selalu rumahnya aesthetic banget mau main. Aku langsung cek kondisi ruang tamu."',voZh:'「我那个家里超有格调的闺蜜要来玩。我立马检查了一下客厅状态。」',prompt:'Wanita Muslim Indonesia hijab pink pucat, ekspresi khawatir sambil menatap ruang tamu biasa. Pandangan ke bawah ke lantai polos. Medium shot. Natural light. 10 detik.'},
+        {tag:'B',time:'11–20 detik',vo:'"Lima menit kemudian, karpet ini udah terpasang. Ruangannya langsung naik level, serius!"',voZh:'「五分钟后，这块地毯已经铺好了。房间档次立马提升，真的！」',prompt:'Wanita cepat menggelar karpet tebal bermotif bunga pastel, tangan bergerak sigap. Wide shot reveal ruangan cantik. Ekspresi puas. Warm indoor light. 10 detik.'},
+        {tag:'C',time:'21–30 detik',vo:'"Bestie-ku datang dan langsung bilang, Ih rumah lo makin cantik! Aku senyum aja. Link di bio ya!"',voZh:'「闺蜜来了直接说，哇你家越来越好看了！我就笑笑。链接在主页！」',prompt:'Dua wanita muda berhijab duduk santai di ruang tamu dengan karpet cantik, ngobrol sambil ketawa. Suasana hangat. Wide shot. 10 detik.'}
+      ],
+      voFull:'"Bestie mau main ke rumah... aku lihat lantai, terus panik sebentar. Bestie aku yang selalu rumahnya aesthetic banget mau main. Aku langsung cek kondisi ruang tamu. Lima menit kemudian, karpet ini udah terpasang. Ruangannya langsung naik level, serius! Bestie-ku datang dan langsung bilang, Ih rumah lo makin cantik! Aku senyum aja. Link di bio ya!"',
+      voFullZh:'「闺蜜要来家里……我看了看地板，慌了一秒。我那个家里超有格调的闺蜜要来玩。我立马检查了客厅状态。五分钟后，这块地毯已经铺好了。房间档次立马提升，真的！闺蜜来了直接说，哇你家越来越好看了！我就笑笑。链接在主页！」',
+      coverPrompt:'Dua wanita berhijab duduk di karpet pastel bermotif bunga, ekspresi senang. Teks overlay "Bestie Datang" di pojok. Rasio 9:16. Natural warm light.',
+      coverTitle:'"Bestie Datang, Rumah Harus Siap! 🌸"',
+      coverTitleZh:'「闺蜜要来，家得准备好！🌸」',
+      desc:'Siapa yang langsung beres-beres kalau teman mau main? 🙋‍♀️ Ternyata kunci ruang tamu yang instagrammable itu sesederhana karpet yang tepat. Bestie-ku langsung takjub dan minta tahu beli di mana. Info di bio ya! 🌸',
+      descZh:'有朋友要来就立刻收拾的举手？🙋‍♀️ 原来让客厅上镜的秘诀就是一块合适的地毯。闺蜜直接惊了，问哪买的。详情在主页！🌸',
+      tags:['#rumahcantik','#karpetpastel','#dekorasirumah','#bestiegoals','#homedecorindo','#fyp','#fypindonesia','#tipsrumah','#karpetmurah','#inspirasirumah'],
+      cta:'"Tag bestie kalian yang suka dekorasi rumah! 🏠👇"',
+      ctaZh:'「tag你那个爱装饰房间的闺蜜！🏠👇」'},
+
+      {title:'Suami Pulang Lebih Cepat',titleZh:'老公提前回家',hook:'"Suami bilang pulang jam 8... eh jam 5 udah di depan pintu."',hookZh:'「老公说8点回来……结果5点就站在门口了。」',hookAction:'Wanita ekspresi kaget melihat pesan masuk di ponsel, lalu lirik ruang tamu.',
+      segs:[
+        {tag:'A',time:'0–10 detik',vo:'"Rencananya aku mau beberes santai seharian. Eh, suami kerjanya kelar lebih awal."',voZh:'「我本来想慢慢收拾一整天的。结果老公工作提前结束了。」',prompt:'Wanita Muslim hijab biru, santai di sofa sambil baca buku, tiba-tiba lihat notif ponsel, ekspresi terkejut. Medium shot ruang tamu belum rapi. 10 detik.'},
+        {tag:'B',time:'11–20 detik',vo:'"Dalam 5 menit aku gelar karpet ini, rapikan bantal, selesai! Ruangannya berasa beda total."',voZh:'「5分钟之内我铺好地毯，整理好靠枕，搞定！空间感完全不同了。」',prompt:'Wanita bergerak cepat menggelar karpet tebal warna earth tone, merapikan bantal sofa. Gerakan dinamis. Kamera mengikuti aktivitas. Time-lapse effect. 10 detik.'},
+        {tag:'C',time:'21–30 detik',vo:'"Suami masuk, langsung wow, rumahnya beda ya? Padahal cuma karpet baru. Hehe. Link di bio!"',voZh:'「老公进门，直接wow，家里换了吗？其实就只换了块地毯。哈哈。链接在主页！」',prompt:'Pria masuk pintu, wanita berdiri di samping, keduanya melihat ruang tamu dengan karpet baru, pria ekspresi kagum. Warm home atmosphere. 10 detik.'}
+      ],
+      voFull:'"Suami bilang pulang jam 8... eh jam 5 udah di depan pintu. Rencananya aku mau beberes santai seharian. Eh, suami kerjanya kelar lebih awal. Dalam 5 menit aku gelar karpet ini, rapikan bantal, selesai! Ruangannya berasa beda total. Suami masuk, langsung wow, rumahnya beda ya? Padahal cuma karpet baru. Hehe. Link di bio!"',
+      voFullZh:'「老公说8点回来……结果5点就站在门口了。我本来想慢慢收拾一整天的。结果老公工作提前结束了。5分钟之内我铺好地毯，整理好靠枕，搞定！空间感完全不同了。老公进门，直接wow，家里换了吗？其实就只换了块地毯。哈哈。链接在主页！」',
+      coverPrompt:'Wanita tersenyum percaya diri berdiri di ruang tamu rapi dengan karpet earth tone mewah. Teks "5 Menit Beres!" di atas. Rasio 9:16.',
+      coverTitle:'"Suami Pulang Dadakan? Tenang, Udah Siap! 😄"',
+      coverTitleZh:'「老公突然提前回家？别慌，已搞定！😄」',
+      desc:'Ada yang relate nggak? 😂 Kadang waktu beberes tuh nggak selalu cukup. Tapi dengan karpet yang tepat, ruang tamu bisa langsung keliatan lebih rapi dan warm dalam hitungan menit. Ini beneran game-changer buat aku! Link di bio 🏡',
+      descZh:'有同感的吗？😂 收拾时间有时候根本不够。但有了合适的地毯，客厅几分钟内就能看起来整洁温馨。这真的是改变游戏规则的东西！链接在主页 🏡',
+      tags:['#wifelife','#karpetcantik','#dekorasirumah','#rumahminimalis','#tipsrumah','#fyp','#fypindonesia','#homedecor','#karpetmurah','#rumahidaman'],
+      cta:'"Kalian punya trik beberes cepat nggak? Share di komentar! ⚡"',
+      ctaZh:'「你们有快速收拾的技巧吗？评论区分享！⚡」'},
+    ]
+  },
+  2: {
+    name:'改造对比系列', nameId:'Seri Transformasi', icon:'✨',
+    badgeColor:'#1a6b5e', badgeBg:'#e4f0ee',
+    entries: [
+      {title:'Ruang Tamu Kosong vs Hangat',titleZh:'空客厅vs温馨客厅',hook:'"Ruanganku dulu? Dingin banget. Sampai aku coba satu hal ini."',hookZh:'「我家以前的客厅？冷死了。直到我试了这一件事。」',hookAction:'Kamera pan lambat di ruang tamu kosong, lantai polos, terasa sepi dan dingin.',
+      segs:[
+        {tag:'A',time:'0–10 detik',vo:'"Dulu ruang tamuku tuh hampa banget. Sofa udah ada, TV udah ada, tapi tetap kayak kurang sesuatu."',voZh:'「以前我客厅空空的。沙发有了，电视有了，但就是感觉少了什么。」',prompt:'Ruang tamu modern, sofa abu-abu, TV, lantai keramik kosong tanpa karpet. Wanita Muslim hijab putih duduk di sofa, ekspresi sedikit tidak puas, menatap lantai. Kamera dari lantai naik ke wajah. Natural light. 10 detik.'},
+        {tag:'B',time:'11–20 detik',vo:'"Terus aku coba gelar karpet ini — serius, dalam 5 menit, ruangannya berasa kayak beda dimensi. Hangat, homey, nyaman banget."',voZh:'「然后我铺上这块地毯——真的，5分钟之内，整个空间像换了个维度。温暖、有家的感觉、超舒适。」',prompt:'Wanita Muslim Indonesia menggelar karpet tebal krem bermotif bunga di ruang tamu yang sama. Wide shot reveal perubahan drastis. Warm golden light. 10 detik.'},
+        {tag:'C',time:'21–30 detik',vo:'"Aku bahkan foto-foto dulu sebelum ngasih tahu suami. Reaksi dia? Ini rumah kita? 😂 Link di bio, teman-teman!"',voZh:'「我甚至拍了照片才告诉老公。他的反应？"这是咱们家？" 😂 主页有链接，姐妹们！」',prompt:'Wanita berdiri di tengah ruang tamu cantik dengan karpet krem bermotif, memegang ponsel memotret ruangan, senyum lebar. Kamera diagonal menangkap karpet dan ekspresi. Warm afternoon light. 10 detik.'}
+      ],
+      voFull:'"Ruanganku dulu? Dingin banget. Sampai aku coba satu hal ini. Dulu ruang tamuku tuh hampa banget. Sofa udah ada, TV udah ada, tapi tetap kayak kurang sesuatu. Terus aku coba gelar karpet ini — serius, dalam 5 menit, ruangannya berasa kayak beda dimensi. Hangat, homey, nyaman banget. Aku bahkan foto-foto dulu sebelum ngasih tahu suami. Reaksi dia? Ini rumah kita? 😂 Link di bio, teman-teman!"',
+      voFullZh:'「我家以前的客厅？冷死了。直到我试了这一件事。以前我客厅空空的。沙发有了，电视有了，但就是感觉少了什么。然后我铺上这块地毯——真的，5分钟之内，整个空间像换了个维度。温暖、有家的感觉、超舒适。我甚至拍了照片才告诉老公。他的反应？"这是咱们家？" 😂 主页有链接，姐妹们！」',
+      coverPrompt:'Split image 50/50: kiri ruang tamu kosong dingin, kanan ruang tamu sama dengan karpet krem mewah bermotif bunga. Teks "SEBELUM vs SESUDAH" di tengah. Rasio 9:16.',
+      coverTitle:'"Sebelum vs Sesudah — Cuma Modal Satu Karpet 🤯"',
+      coverTitleZh:'「前后对比——只靠一块地毯 🤯」',
+      desc:'Ternyata kunci ruang tamu yang hangat dan nyaman itu sesimpel karpet yang tepat ✨ Nggak perlu cat ulang, nggak perlu beli furniture baru. Transformasinya beneran bikin melongo. Kalau kalian juga ngerasa ruangan kurang "hidup", coba deh. Info produk lengkap di bio 👇🏠',
+      descZh:'原来温馨客厅的秘诀就是一块合适的地毯 ✨ 不用重新刷墙，不用买新家具。变化真的让人惊叹。如果你也觉得房间缺少"生气"，试试看吧。产品详情在主页 👇🏠',
+      tags:['#transformasirumah','#sebelumsetelah','#karpetindonesia','#dekorasirumahmurah','#rumahcantik','#homedecor','#fyp','#fypindonesia','#inspirasirumah','#tipsdekorasi'],
+      cta:'"Ruang tamu kalian lebih suka nuansa hangat atau adem? Share yuk! 🏡"',
+      ctaZh:'「你们喜欢客厅偏暖调还是冷调？一起聊聊！」'},
+
+      {title:'Kamar Tidur Biasa vs Mewah',titleZh:'普通卧室vs奢华感',hook:'"Satu perubahan kecil di kamar tidur, hasilnya di luar ekspektasi."',hookZh:'「卧室一个小小的改变，结果超出我的预期。」',hookAction:'Close-up karpet polos tipis lama di samping tempat tidur, kemudian tangan mengangkatnya.',
+      segs:[
+        {tag:'A',time:'0–10 detik',vo:'"Kamar tidurku dari dulu selalu berasa biasa aja. Padahal furniturnya udah lumayan, tapi tetap ada yang kurang."',voZh:'「我的卧室一直感觉很普通。虽然家具已经不错了，但还是少了点什么。」',prompt:'Kamar tidur dengan tempat tidur rapi, lemari kayu, tapi lantai polos tanpa karpet di samping tempat tidur. Wanita Muslim hijab menatap lantai dengan tatapan thoughtful. Soft morning light. 10 detik.'},
+        {tag:'B',time:'11–20 detik',vo:'"Aku taruh karpet bulu tebal ini di samping tempat tidur. Pas bangun pagi, kaki langsung kena sesuatu yang hangat dan lembut."',voZh:'「我把这块厚绒地毯放在床边。早上起来，脚一踩就是温暖柔软的感觉。」',prompt:'Close-up kaki wanita menyentuh karpet bulu tebal krem di samping tempat tidur, ekspresi nyaman menutup mata sebentar. Kemudian kamera wide reveal kamar jadi lebih mewah. Warm soft light. 10 detik.'},
+        {tag:'C',time:'21–30 detik',vo:'"Sekarang pagi-pagi aku makin malas bangun karena terlalu nyaman. Salah sendiri beli karpet ini! 😂 Link di bio!"',voZh:'「现在每天早上我更不想起床了，因为太舒适了。怪我自己买了这块地毯！😂 链接在主页！」',prompt:'Wanita berbaring kembali di tempat tidur sambil tertawa, kaki menginjak karpet bulu di lantai. Mood playful dan warm. Morning light. 10 detik.'}
+      ],
+      voFull:'"Satu perubahan kecil di kamar tidur, hasilnya di luar ekspektasi. Kamar tidurku dari dulu selalu berasa biasa aja. Padahal furniturnya udah lumayan, tapi tetap ada yang kurang. Aku taruh karpet bulu tebal ini di samping tempat tidur. Pas bangun pagi, kaki langsung kena sesuatu yang hangat dan lembut. Sekarang pagi-pagi aku makin malas bangun karena terlalu nyaman. Salah sendiri beli karpet ini! 😂 Link di bio!"',
+      voFullZh:'「卧室一个小小的改变，结果超出我的预期。我的卧室一直感觉很普通。虽然家具已经不错了，但还是少了点什么。我把这块厚绒地毯放在床边。早上起来，脚一踩就是温暖柔软的感觉。现在每天早上我更不想起床了，因为太舒适了。怪我自己买了这块地毯！😂 链接在主页！」',
+      coverPrompt:'Kamar tidur elegan dengan karpet bulu krem di samping tempat tidur. Close-up kaki menyentuh karpet. Teks "Upgrade Kamar Tidurmu" di atas. Rasio 9:16. Soft morning light.',
+      coverTitle:'"Bangun Pagi Jadi Lebih Susah Gara-Gara Ini 😂"',
+      coverTitleZh:'「因为这个，早上起床变得更难了 😂」',
+      desc:'Siapa yang kamarnya udah cantik tapi tetap kerasa ada yang kurang? ✨ Ternyata karpet di samping tempat tidur itu bisa ubah keseluruhan vibe kamar lho. Dan sensasi pagi hari kaki nginjak sesuatu yang hangat dan lembut itu... unbothered banget rasanya. Link di bio! 🛏️',
+      descZh:'谁的房间已经很好看但还是感觉少了点什么？✨ 原来床边的地毯可以改变整个卧室的氛围。而且早上起来脚踩上温暖柔软的东西……那种感觉真的太治愈了。链接在主页！🛏️',
+      tags:['#kamartidur','#karpetbulu','#bedroomdecor','#transformasirumah','#rumahcantik','#dekormurah','#fyp','#fypindonesia','#homedecorindo','#tipsdekorasi'],
+      cta:'"Kalian tidur pakai karpet di samping tempat tidur nggak? 🛏️"',
+      ctaZh:'「你们床边有放地毯吗？🛏️」'},
+    ]
+  },
+  3: {
+    name:'聪明省钱系列', nameId:'Seri Hemat Pintar', icon:'💛',
+    entries: [
+      {title:'Harga Nggak Nyangka Kualitasnya',titleZh:'价格出乎意料的高质量',hook:'"Ini beneran segini harganya? Aku kira salah lihat."',hookZh:'「真的就这个价？我还以为自己看错了。」',hookAction:'Close-up tangan wanita memegang price tag karpet, ekspresi terkejut menyenangkan.',
+      segs:[
+        {tag:'A',time:'0–10 detik',vo:'"Jujur ya, aku tipe yang nggak mau keluar banyak buat dekorasi. Tapi pengen rumah tetap kelihatan bagus dan rapi."',voZh:'「说实话，我是那种不愿意在装饰上花太多的人。但又想让家看起来漂亮整洁。」',prompt:'Wanita Muslim Indonesia, hijab coklat muda, ekspresi thoughtful, duduk di sofa sambil scrolling di ponsel. Background ruang tamu sederhana. Mood santai tapi relatable. 10 detik.'},
+        {tag:'B',time:'11–20 detik',vo:'"Terus nemu karpet ini, kualitasnya tebal, motifnya elegan, bahan antislip pula. Dan harganya? Jauh di bawah ekspektasi aku."',voZh:'「然后发现了这块地毯，质地厚实，花纹优雅，还是防滑材质。价格呢？远低于我的预期。」',prompt:'Wanita berjongkok di dekat karpet, jari menyentuh tekstur karpet tebal bermotif klasik, ekspresi kagum dan senang. Close-up tangan dan karpet bergantian wajah. Natural light. 10 detik.'},
+        {tag:'C',time:'21–30 detik',vo:'"Udah 3 bulan dipake, masih bagus, nggak luntur, bulu nggak rontok. Ini beli sekali, senangnya berkali-kali. Cek di bio ya! 💛"',voZh:'「用了3个月，还是好好的，不褪色，不掉毛。这叫买一次，开心好多次。去主页看看吧！💛」',prompt:'Ruang tamu dengan karpet klasik sudah dipakai, ada bantal di sofa, tanaman kecil. Wanita berdiri di atasnya, kaki sedikit menggosok permukaan karpet, senyum puas. Golden hour. 10 detik.'}
+      ],
+      voFull:'"Ini beneran segini harganya? Aku kira salah lihat. Jujur ya, aku tipe yang nggak mau keluar banyak buat dekorasi. Tapi pengen rumah tetap kelihatan bagus dan rapi. Terus nemu karpet ini, kualitasnya tebal, motifnya elegan, bahan antislip pula. Dan harganya? Jauh di bawah ekspektasi aku. Udah 3 bulan dipake, masih bagus, nggak luntur, bulu nggak rontok. Ini beli sekali, senangnya berkali-kali. Cek di bio ya! 💛"',
+      voFullZh:'「真的就这个价？我还以为自己看错了。说实话，我是那种不愿意在装饰上花太多的人。但又想让家看起来漂亮整洁。然后发现了这块地毯，质地厚实，花纹优雅，还是防滑材质。价格呢？远低于我的预期。用了3个月，还是好好的，不褪色，不掉毛。这叫买一次，开心好多次。去主页看看吧！💛」',
+      coverPrompt:'Karpet tebal bermotif klasik di ruang tamu elegan. Wanita hijab coklat berdiri santai di atasnya. Badge harga di pojok dengan teks "Kualitas Bintang 5, Harga Bikin Senyum". Golden light. Rasio 9:16.',
+      coverTitle:'"Kualitas Premium, Harga Nggak Bikin Nangis 💛"',
+      coverTitleZh:'「高端品质，价格不让人心痛 💛」',
+      desc:'Buat kalian yang mau rumah cantik tapi tetap bijak soal budget — ini jawabannya 💛 Karpet ini udah temani aku 3 bulan lebih dan masih cantik seperti hari pertama. Bahan tebal, antislip, dan motifnya nggak pernah bosen dilihat. Kalau mau info lebih lanjut, link ada di bio. Jangan sampai kehabisan ya! 🏡',
+      descZh:'给那些想要美丽的家但又精明于预算的你——这就是答案 💛 这块地毯陪了我3个多月，依然像第一天一样好看。材质厚实，防滑，花纹百看不厌。想了解更多，链接在主页。别断货了哦！🏡',
+      tags:['#karpetberkualitas','#belanjapintar','#dekormurah','#karpettebal','#tipshematdekorasi','#rumahidaman','#fyp','#fypindonesia','#reviewjujur','#rekomendasiproduk'],
+      cta:'"Kalian budget berapa untuk karpet ruang tamu? Sharing yuk biar bisa aku bantu cari yang pas! 👇"',
+      ctaZh:'「你们客厅地毯预算多少？聊聊吧，我帮你找合适的！」'},
+
+      {title:'Review Jujur 3 Bulan Pakai',titleZh:'真实3个月使用评测',hook:'"Aku nggak dibayar buat ini. Ini review jujur aku setelah 3 bulan pakai."',hookZh:'「我不是打广告的。这是我用了3个月的真实评价。」',hookAction:'Wanita langsung menatap kamera dengan ekspresi serius tapi friendly.',
+      segs:[
+        {tag:'A',time:'0–10 detik',vo:'"Waktu itu aku beli karpet ini karena penasaran. Harganya reasonable, tapi aku nggak terlalu berharap banyak."',voZh:'「当时我买这块地毯是因为好奇。价格合理，但我没抱太大期望。」',prompt:'Wanita Muslim hijab krem membuka packaging karpet baru, ekspresi penasaran dan sedikit skeptis. Close-up hands unboxing. Natural light. 10 detik.'},
+        {tag:'B',time:'11–20 detik',vo:'"3 bulan kemudian — bulunya masih tebal, warnanya nggak pudar, nggak ada noda yang permanen meski udah diinjak tiap hari."',voZh:'「3个月后——绒毛还是厚的，颜色没褪，每天踩也没有永久污渍。」',prompt:'Close-up detail karpet yang masih bagus setelah dipakai: tekstur masih tebal, warna masih cerah. Tangan menyentuh dan mengangkat serat karpet. Kamera macro detail. 10 detik.'},
+        {tag:'C',time:'21–30 detik',vo:'"Jadi, worth it nggak? Absolutely. Ini salah satu pembelian rumah tangga terbaik aku tahun ini. Link di bio! 💛"',voZh:'「那么，值不值得？绝对值得。这是我今年最好的家居采购之一。链接在主页！💛」',prompt:'Wanita berdiri percaya diri di depan karpet, jempol ke atas, senyum genuine. Wide shot ruang tamu rapi. Warm natural light. 10 detik.'}
+      ],
+      voFull:'"Aku nggak dibayar buat ini. Ini review jujur aku setelah 3 bulan pakai. Waktu itu aku beli karpet ini karena penasaran. Harganya reasonable, tapi aku nggak terlalu berharap banyak. 3 bulan kemudian — bulunya masih tebal, warnanya nggak pudar, nggak ada noda yang permanen meski udah diinjak tiap hari. Jadi, worth it nggak? Absolutely. Ini salah satu pembelian rumah tangga terbaik aku tahun ini. Link di bio! 💛"',
+      voFullZh:'「我不是打广告的。这是我用了3个月的真实评价。当时我买这块地毯是因为好奇。价格合理，但我没抱太大期望。3个月后——绒毛还是厚的，颜色没褪，每天踩也没有永久污渍。那么，值不值得？绝对值得。这是我今年最好的家居采购之一。链接在主页！💛」',
+      coverPrompt:'Wanita percaya diri berdiri di atas karpet tebal, jempol ke atas. Teks overlay "3 Bulan Review Jujur" di pojok kiri. Rasio 9:16. Warm natural light.',
+      coverTitle:'"3 Bulan Pakai — Ini Pendapat Jujurku 👍"',
+      coverTitleZh:'「用了3个月——这是我的真实评价 👍」',
+      desc:'Buat yang masih ragu-ragu: aku paham banget. Aku juga awalnya skeptis. Tapi setelah 3 bulan pemakaian harian, hasilnya ngomong sendiri. Karpet ini durable, cantik, dan harganya masuk akal banget. Mau tahu lebih detail? Cek link di bio! 🔍',
+      descZh:'给那些还在犹豫的人：我完全理解。我一开始也是怀疑的。但3个月日常使用后，结果自己说话了。这块地毯耐用、好看、价格也很合理。想了解更多细节？看主页链接！🔍',
+      tags:['#reviewjujur','#karpetreview','#rekomendasiproduk','#belanjapintar','#karpetdurable','#homedecorindo','#fyp','#fypindonesia','#tipsrumah','#karpetmurah'],
+      cta:'"Ada yang punya pengalaman dengan karpet murah tapi berkualitas? Share pengalaman di komentar! 💬"',
+      ctaZh:'「有人用过便宜但高质量地毯的经验吗？评论区分享！💬」'},
+    ]
+  }
+};
+
+// ─── FILL REMAINING ENTRIES ───
+function generateEntry(themeId, idx) {
+  const t1hooks = [
+    ['Arisan di Rumah Bulan Ini','本月聚会在我家','"Giliran aku yang jadi tuan rumah arisan... langsung lirik kondisi ruang tamu."','「轮到我做聚会东道主了……立刻看了看客厅状况。」'],
+    ['Foto Lebaran Harus Estetik','开斋节照片要好看','"Momen Lebaran itu cuma setahun sekali. Rumah harus foto-ready!"','「开斋节一年就一次。家里必须拍照级别！」'],
+    ['Anak Pertama Mau Bawa Pacar','大儿子要带对象来','"Anak pertamaku mau kenalkan calonnya... aku langsung cek ruang tamu."','「我大儿子要带对象来认识……我立马查看客厅状况。」'],
+    ['Natal & Tahun Baru di Rumah','圣诞新年在家过','"Keluarga besar kumpul di rumah akhir tahun. Ruang tamu harus siap!"','「大家庭年底聚在我家。客厅必须准备好！」'],
+    ['Bos Suami Diundang Makan Malam','邀请老公的老板来吃饭','"Suami bilang bosnya mau ikut makan malam di rumah kami..."','「老公说他的老板要来家里吃晚饭……」'],
+    ['Mama Mertua Pindah Kota','婆婆搬来了同城','"Mama mertua baru pindah kota. Pertama kali main ke rumah kami."','「婆婆刚搬到同城。第一次来我们家玩。」'],
+    ['Pesta Ulang Tahun Anak di Rumah','孩子生日派对在家办','"Birthday party si kecil di rumah. Ruang tamu jadi pusat dekorasinya."','「小孩生日派对在家办。客厅是装饰重心。」'],
+    ['Rapat RT Gilirannya di Rumah','街道会议轮到在家开','"Giliranku jadi tuan rumah rapat RT. Nggak bisa sembarangan nih."','「轮到我家开街道会议了。不能马虎。」'],
+    ['Kakak Ipar Berkunjung dari Luar Kota','大姑子从外地来了','"Kakak ipar dari luar kota datang. Katanya mau lihat rumah baruku."','「大姑子从外地来了。说要看看我的新家。」'],
+    ['Teman Lama SMA Reuni',  '高中老同学聚会','"Reunian sama teman SMA di rumah. Mereka belum pernah lihat rumahku."','「高中老同学在我家聚会。他们从没见过我的家。」'],
+    ['Tetangga Baru Mau Kenalan','新邻居要来打招呼','"Tetangga baru minta izin mau kenalan dan mampir ke rumah."','「新邻居说要来打个招呼串串门。」'],
+    ['Hunting Karpet Setelah Pindah Rumah','搬家后挑地毯','"Baru pindah rumah baru, ruang tamunya masih kosong melompong."','「刚搬进新家，客厅还空空荡荡的。」'],
+    ['Akhir Tahun Bersihkan Rumah','年底大扫除','"Akhir tahun saatnya refresh seluruh sudut rumah. Mulai dari karpet."','「年底到了，该刷新家里每个角落了。从地毯开始。」'],
+    ['Kondangan Setelah Lebaran','开斋节后婚礼季','"Musim kondangan tiba. Dan tamu yang datang ke rumah juga makin sering."','「婚礼季来了。来家里的客人也越来越多了。」'],
+    ['Rumah Baru Pertama Kali Didekorasi','新家第一次装饰','"Pertama kali aku benar-benar serius mendekorasi rumah sendiri."','「第一次认真装饰自己的家。」'],
+    ['Anak Sakit, Butuh Ruangan Nyaman','孩子生病需要舒适空间','"Anakku lagi kurang sehat. Mau buat suasana rumah lebih cozy buat dia."','「我家孩子不太舒服。想让家里氛围更舒适些。」'],
+    ['Weekend Nonton Bareng Keluarga','周末全家一起看电影','"Weekend kami biasanya nonton bareng di ruang tamu. Biar makin nyaman!"','「我们周末通常在客厅一起看电影。让它更舒适！」'],
+  ];
+  const t2hooks = [
+    ['Lantai Beton vs Karpet Hangat','水泥地vs温暖地毯','"Lantai beton rumah kontrakan itu dingin banget. Sampai aku temukan solusinya."','「出租屋的水泥地好冷。直到我找到了解决方案。」'],
+    ['Ruang Makan Biasa vs Elegan','普通餐厅vs优雅餐厅','"Meja makan yang sama, kursi yang sama — tapi satu hal ini bikin beda total."','「同一张桌子，同一把椅子——但这一件事让效果完全不同。」'],
+    ['Sudut Baca Sebelum & Sesudah','阅读角改造前后','"Aku selalu impikan punya sudut baca yang cozy. Ternyata mudah banget."','「我一直梦想有个温馨阅读角。原来超简单。」'],
+    ['Ruang Kerja WFH Upgrade','居家办公空间升级','"WFH lebih dari 2 tahun. Akhirnya aku serius upgrade ruang kerjaku."','「在家办公超过2年了。终于认真升级我的工作空间。」'],
+    ['Kamar Anak Jadi Playroom Cantik','儿童房变成漂亮游乐室','"Kamar anak-anakku dulunya polos. Sekarang jadi tempat mereka paling suka."','「孩子们的房间以前很单调。现在成了他们最喜欢待的地方。」'],
+    ['Teras Rumah Sebelum vs Sesudah','门廊改造前后','"Ternyata teras luar rumah juga bisa kelihatan mewah dengan karpet outdoor."','「原来门廊也可以用户外地毯显得很高档。」'],
+    ['Kamar Kos Sempit Jadi Instagrammable','小出租屋变网红房','"Kamar kos 3x3 bisa tetap cantik kalau tahu triknya."','「3x3的出租屋也可以很好看，只要懂得技巧。」'],
+    ['Apartemen Studio Sebelum Sesudah','公寓改造前后','"Apartemen studio aku dari kosong jadi cozy, semua berkat satu item ini."','「我的公寓从空荡荡变得温馨，全靠这一样东西。」'],
+    ['Living Room Minimalis ke Bohemian','简约客厅变波西米亚风','"Aku bosan dengan interior minimalis. Satu karpet ubah segalanya."','「我厌倦了极简风格。一块地毯改变了一切。」'],
+    ['Mushola di Rumah Makin Khusyuk','家里祈祷室更加庄重','"Ruang sholat di rumahku terasa lebih tenang dan khusyuk setelah ini."','「家里的祈祷室在这之后感觉更安静更虔诚了。」'],
+    ['Dapur Pun Bisa Cantik','厨房也可以很漂亮','"Siapa bilang karpet cuma untuk ruang tamu? Ini buktinya."','「谁说地毯只能放客厅？这就是证明。」'],
+    ['Kamar Mandi Terasa Lebih Spa','浴室变成水疗感','"Bath mat yang tepat bisa bikin kamar mandi kerasa kayak spa hotel."','「合适的浴室垫能让浴室感觉像酒店水疗。」'],
+    ['Ruang Tidur Anak Perempuan','女儿房间改造','"Anak perempuanku minta kamarnya lebih girly. Ini solusi murahnya."','「我女儿要求她的房间更有少女感。这是便宜的解决方案。」'],
+    ['Lorong Rumah Jadi Estetik','走廊变得有美感','"Lorong di rumahku selalu terasa membosankan. Sampai aku coba ini."','「我家走廊一直很无聊。直到我试了这个。」'],
+    ['Balkon Jadi Ruang Santai','阳台变成休闲空间','"Balkon aku tadinya cuma buat jemur baju. Sekarang jadi favorit keluarga."','「我家阳台以前只用来晒衣服。现在成了全家最爱的地方。」'],
+    ['Ruang Keluarga Malam vs Siang','家庭室白天晚上氛围','"Satu karpet, dua suasana. Lihat betapa beda ruang keluargaku siang dan malam."','「一块地毯，两种氛围。看看我家客厅白天晚上有多不同。」'],
+    ['Tempat Bermain Anak Indoor','儿童室内游乐区','"Bikin play area aman dan lucu buat si kecil. Nggak perlu mahal!"','「给小孩做一个安全又可爱的游乐区。不用花很多钱！」'],
+    ['Ruang Tamu Kontrakan Upgrade','出租屋客厅升级','"Tinggal di kontrakan bukan alasan ruang tamu nggak bisa cantik."','「住出租屋不是客厅不能好看的理由。」'],
+    ['Sudut Foto OOTD di Rumah','家里OOTD拍照角','"Butuh background foto yang aesthetic tapi nggak mau keluar? Ini solusinya."','「需要好看的拍照背景但不想出门？这就是解决方案。」'],
+    ['Ruang Tunggu Usaha Rumahan','家庭小生意等候区','"Aku buka usaha rumahan. Ruang tunggu klien harus representatif dong."','「我在家开了小生意。客户等候区必须体面。」'],
+    ['Masjid Rumahan Jadi Lebih Nyaman','家庭清真寺更舒适','"Bikin mushola di rumah terasa lebih nyaman untuk sholat berjamaah."','「让家里的祈祷室更舒适，方便集体祈祷。」'],
+    ['Ruang Gym Rumahan','家庭健身房','"Bikin home gym yang proper. Karpet gym jadi fondasi utamanya."','「打造正规家庭健身房。健身地毯是基础。」'],
+    ['Studio Foto Mini Rumahan','家庭迷你摄影棚','"Content creator di rumah butuh background yang versatile dan cantik."','「家庭内容创作者需要多功能好看的背景。」'],
+  ];
+  const t3hooks = [
+    ['Dibanding Harga Cat Ulang Ruangan','比较重新刷墙的成本','"Mau renovasi ruangan tapi budget terbatas? Aku punya solusi lebih hemat."','「想装修房间但预算有限？我有更省钱的方案。」'],
+    ['Beli Satu untuk Dua Ruangan','买一张地毯用两个房间','"Karpet ini versatile banget — aku pakai di dua tempat berbeda dalam seminggu."','「这块地毯超万能——我一周内在两个不同地方用过。」'],
+    ['Hadiah Pernikahan Paling Berkesan','最难忘的婚礼礼物','"Aku kasih karpet ini sebagai hadiah nikah. Temanku langsung mewek."','「我送了这块地毯作为结婚礼物。我朋友当场哭了。」'],
+    ['Beli Karpet vs Sewa Fotografer','买地毯vs租摄影师','"Dulu aku sewa fotografer buat foto rumah. Sekarang nggak perlu lagi."','「以前我雇摄影师来拍家里。现在不需要了。」'],
+    ['Tidak Perlu Beli Furnitur Baru','不需要买新家具','"Kata orang butuh furniture baru biar ruangan kelihatan berbeda. Ternyata nggak."','「大家都说需要新家具才能让空间看起来不同。原来不用。」'],
+    ['Investasi Rumah Terbaik 2024','2024年最佳家居投资','"Kalau boleh list 5 keputusan terbaik soal rumah aku tahun ini, karpet ini masuk."','「如果要列今年家居最佳决策5件事，这块地毯上榜。」'],
+    ['Karpet Anti Slip untuk Lansia','老人家防滑地毯','"Mama aku udah sepuh. Safety di rumah jadi prioritas. Ini solusi terbaiknya."','「我妈年纪大了。家里安全成为优先考虑。这是最好的方案。」'],
+    ['Mudah Dibersihkan Uji Nyata','清洁测试真实记录','"Aku sengaja uji karpet ini: tumpah kopi, diinjak lumpur. Hasilnya?"','「我特意测试这块地毯：泼了咖啡，踩了泥巴。结果怎样？」'],
+    ['Tahan Lama 1 Tahun Pemakaian','使用一年耐用测试','"Satu tahun aku pakai karpet ini. Ini kondisinya sekarang."','「这块地毯我用了一年。这是它现在的状态。」'],
+    ['Anak Bayi Aman Bermain di Atasnya','婴儿在上面玩耍安全','"Si kecil baru bisa merangkak. Lantai harus aman dan nyaman buat dia."','「小宝宝刚会爬了。地板必须安全舒适。」'],
+    ['Hewan Peliharaan dan Karpet','宠物和地毯','"Punya kucing dan karpet? Aku buktikan keduanya bisa berdampingan."','「养了猫还铺地毯？我证明了两者可以共存。」'],
+    ['Karpet Ramah Alergi','低过敏性地毯','"Aku alergi debu. Selama ini takut beli karpet. Tapi yang ini beda."','「我对灰尘过敏。一直不敢买地毯。但这款不同。」'],
+    ['Cuci Sendiri di Rumah','在家自己洗','"Karpet ini bisa dicuci sendiri di rumah. Aku tunjukin caranya."','「这块地毯可以在家自己洗。我来展示怎么做。」'],
+    ['Tahan Matahari dan Kelembapan','耐晒防潮','"Di iklim tropis Indonesia, karpet harus tahan panas dan lembap. Test!"','「在印尼热带气候下，地毯必须耐热防潮。测试！」'],
+    ['Karpet untuk Startup Budget','初创预算的地毯选择','"Baru nikah, budget ketat. Tapi aku tetap mau rumah kelihatan cantik."','「刚结婚，预算紧张。但我还是想让家看起来漂亮。」'],
+    ['Beda Harga Beda Kualitas?','价格不同质量不同？','"Aku beli 3 karpet di harga berbeda. Ini perbandingan jujurnya."','「我买了3块价格不同的地毯。这是真实比较。」'],
+    ['Tips Pilih Ukuran yang Tepat','选择正确尺寸的技巧','"Sering salah ukuran beli karpet? Aku share trik mudahnya."','「经常买错地毯尺寸？我分享一个简单技巧。」'],
+    ['Karpet Sebagai Statement Piece','地毯作为装饰主角','"Nggak perlu banyak dekorasi. Satu karpet yang tepat cukup bicara sendiri."','「不需要很多装饰。一块合适的地毯自己就会说话。」'],
+    ['Motif Klasik vs Abstrak','经典花纹vs抽象图案','"Aku punya dua karpet: satu klasik, satu abstrak. Mana yang lebih worth it?"','「我有两块地毯：一块经典，一块抽象。哪个更值？」'],
+  ];
+
+  const all = {1:t1hooks, 2:t2hooks, 3:t3hooks};
+  const arr = all[themeId];
+  if (idx >= arr.length) return null;
+  const h = arr[idx];
+  return {
+    title:h[0], titleZh:h[1], hook:h[2], hookZh:h[3],
+    hookAction:'Adegan sesuai judul, ekspresi natural dan relatable. Kamera medium shot wanita Muslim Indonesia.',
+    segs:[
+      {tag:'A',time:'0–10 detik',vo:`"${h[2].replace(/"/g,'')}"`,voZh:h[3],prompt:`Wanita Muslim Indonesia, hijab natural, adegan sesuai tema "${h[0]}". Natural lighting, warm tone. 10 detik.`},
+      {tag:'B',time:'11–20 detik',vo:`"Karpet ini yang jadi solusinya. Begitu dipasang, suasananya langsung berubah total."`,voZh:'「这块地毯就是解决方案。一铺好，氛围立刻完全改变了。」',prompt:`Close-up karpet bermotif elegan, kemudian kamera mundur reveal ruangan cantik. Warm cinematic tone. Tema "${h[0]}". 10 detik.`},
+      {tag:'C',time:'21–30 detik',vo:`"Dan reaksi semua orang? Selalu kagum. Kalau mau tahu produknya, link di bio ya! 💛"`,voZh:'「所有人的反应？都是惊叹。想知道产品，链接在主页！💛」',prompt:`Wanita tersenyum percaya diri, karpet terlihat jelas di background. Natural warm light. 10 detik.`}
+    ],
+    voFull:`${h[2]} ${`"Karpet ini yang jadi solusinya. Begitu dipasang, suasananya langsung berubah total. Dan reaksi semua orang? Selalu kagum. Kalau mau tahu produknya, link di bio ya! 💛"`}`,
+    voFullZh:`${h[3]} 「这块地毯就是解决方案。一铺好，氛围立刻完全改变了。所有人的反应？都是惊叹。想知道产品，链接在主页！💛」`,
+    coverPrompt:`Karpet elegan di ruang tamu, wanita Muslim berdiri di atasnya senyum percaya diri. Teks "${h[0]}" di atas. Rasio 9:16.`,
+    coverTitle:`"${h[0]} 🏠"`,coverTitleZh:`「${h[1]} 🏠」`,
+    desc:`Siapa yang relate dengan situasi ini? Ternyata karpet yang tepat bisa jadi solusi paling simpel dan hemat untuk mengubah suasana rumah. Cek link di bio untuk detail produk! 🏡`,
+    descZh:`谁有共鸣？原来合适的地毯是改变家居氛围最简单最省钱的方法。详情看主页链接！🏡`,
+    tags:['#karpetindonesia','#dekorasirumah','#rumahcantik','#homedecorindo','#fyp','#fypindonesia','#tipsrumah','#karpetmurah','#inspirasirumah','#tiktokindonesia'],
+    cta:`"Kalian tim karpet bermotif atau polos? Share di komentar! 👇"`,ctaZh:'「你们喜欢花纹还是纯色地毯？评论区见！👇」'
+  };
+}
+
+// Pad theme entries to full count
+[1,2,3].forEach(tid=>{
+  const counts={1:20,2:25,3:21};
+  while(themes[tid].entries.length < counts[tid]){
+    const e = generateEntry(tid, themes[tid].entries.length - (tid===1?3:tid===2?2:2));
+    if(e) themes[tid].entries.push(e); else break;
+  }
+});
+
+// ─── NAV ───
+let currentTheme=null;
+function goHome(){showPage('home')}
+function goList(){showPage('list')}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function openTheme(tid){
+  currentTheme=tid;
+  const t=themes[tid];
+  document.getElementById('list-title').textContent=t.name;
+  document.getElementById('list-sub').textContent=`${t.entries.length} 条内容 · ${t.nameId}`;
+  document.getElementById('list-badge').textContent=t.icon;
+
+  const colors={1:{num:'#b5451b',bg:'#f9ede6'},2:{num:'#1a6b5e',bg:'#e4f0ee'},3:{num:'#c9950a',bg:'#fdf3da'}};
+  const c=colors[tid];
+  let html='';
+  t.entries.forEach((e,i)=>{
+    html+=`<div class="entry-card" onclick="openDetail(${tid},${i})">
+      <div class="entry-num" style="background:${c.bg};color:${c.num}">${String(i+1).padStart(2,'0')}</div>
+      <div class="entry-info">
+        <div class="entry-title">${e.title} · ${e.titleZh}</div>
+        <div class="entry-hook">${e.hook}</div>
+      </div>
+      <div class="entry-arrow">›</div>
+    </div>`;
+  });
+  document.getElementById('list-body').innerHTML=html;
+  showPage('list');
+}
+
+function openDetail(tid,idx){
+  const t=themes[tid];
+  const e=t.entries[idx];
+  const colors={1:'#b5451b',2:'#1a6b5e',3:'#c9950a'};
+  const col=colors[tid];
+
+  document.getElementById('detail-header-title').textContent=`#${idx+1} ${e.title}`;
+
+  const segColors=[
+    {cls:'seg-item-a',tag:'seg-tag-a',label:'SEGMEN A'},
+    {cls:'seg-item-b',tag:'seg-tag-b',label:'SEGMEN B'},
+    {cls:'seg-item-c',tag:'seg-tag-c',label:'SEGMEN C'}
+  ];
+
+  let segsHtml='';
+  e.segs.forEach((s,i)=>{
+    const sc=segColors[i];
+    segsHtml+=`<div class="seg-item ${sc.cls}">
+      <div class="seg-header">
+        <div class="seg-tag ${sc.tag}">▶ ${sc.label}</div>
+        <div class="seg-time">⏱ ${s.time}</div>
+      </div>
+      <div class="seg-vo">${s.vo}</div>
+      <div class="seg-trans">${s.voZh}</div>
+      <div class="seg-prompt">
+        <div class="seg-prompt-label">🎬 PROMPT GROK / GROK提示词</div>
+        <div class="seg-prompt-text">${s.prompt}</div>
+      </div>
+    </div>`;
+  });
+
+  const tagsHtml=e.tags.map(tg=>`<div class="tag-pill">${tg}</div>`).join('');
+
+  document.getElementById('detail-body').innerHTML=`
+    <div class="detail-hero">
+      <div class="detail-hero-top">
+        <div class="detail-num-badge">NO. ${String(idx+1).padStart(2,'0')} · ${t.name.toUpperCase()}</div>
+        <div class="detail-main-title">${e.title}</div>
+        <div class="detail-main-title-zh">${e.titleZh}</div>
+        <div class="detail-theme-row">
+          <div class="detail-badge">${t.icon} ${t.nameId}</div>
+          <div class="detail-badge">30 detik</div>
+          <div class="detail-badge">A+B+C Format</div>
+        </div>
+      </div>
+
+      <div class="hook-section">
+        <div class="sec-label" style="color:${col}">
+          <div class="sec-label-dot" style="background:${col}"></div>
+          HOOK 3 DETIK PERTAMA · 前3秒勾子
+        </div>
+        <div class="hook-inner">
+          <div class="hook-action">🎬 ${e.hookAction}</div>
+          <div class="hook-vo">${e.hook}</div>
+          <div class="hook-trans">${e.hookZh}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border-radius:16px;border:0.5px solid var(--border);overflow:hidden;margin-bottom:16px;box-shadow:0 2px 12px var(--shadow)">
+      <div class="segs-section">
+        <div class="sec-label" style="color:${col}">
+          <div class="sec-label-dot" style="background:${col}"></div>
+          SEGMEN A · B · C — SKRIP & PROMPT VIDEO · 分段脚本与视频提示词
+        </div>
+        <div class="seg-grid">${segsHtml}</div>
+      </div>
+
+      <div class="vo-section">
+        <div class="sec-label" style="color:${col}">
+          <div class="sec-label-dot" style="background:${col}"></div>
+          GABUNGAN ORAL A+B+C · 完整口播合并
+        </div>
+        <div class="vo-full-box">
+          <div class="vo-full-text">${e.voFull}</div>
+          <div class="vo-full-trans">${e.voFullZh}</div>
+        </div>
+      </div>
+
+      <div class="cover-section">
+        <div class="sec-label" style="color:${col}">
+          <div class="sec-label-dot" style="background:${col}"></div>
+          SAMPUL & THUMBNAIL · 封面标题图
+        </div>
+        <div class="cover-grid">
+          <div class="cover-box">
+            <div class="cover-label">📸 PROMPT GAMBAR SAMPUL</div>
+            <div class="cover-text">${e.coverPrompt}</div>
+          </div>
+          <div class="cover-box">
+            <div class="cover-label">✏️ JUDUL SAMPUL · 封面标题</div>
+            <div class="cover-title-text">${e.coverTitle}</div>
+            <div class="cover-title-sub">${e.coverTitleZh}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="desc-section">
+        <div class="sec-label" style="color:${col}">
+          <div class="sec-label-dot" style="background:${col}"></div>
+          DESKRIPSI VIDEO · 视频简介
+        </div>
+        <div class="desc-box">
+          <div class="desc-text">${e.desc}</div>
+          <div class="desc-trans">${e.descZh}</div>
+        </div>
+      </div>
+
+      <div class="tags-section">
+        <div class="sec-label" style="color:${col}">
+          <div class="sec-label-dot" style="background:${col}"></div>
+          TAGAR · 发布标签
+        </div>
+        <div class="tags-wrap">${tagsHtml}</div>
+      </div>
+
+      <div class="cta-section">
+        <div class="sec-label" style="color:${col}">
+          <div class="sec-label-dot" style="background:${col}"></div>
+          PANDUAN KOMENTAR · 引导评论
+        </div>
+        <div class="cta-box">
+          <div class="cta-q">💬 ${e.cta}</div>
+          <div class="cta-sub">${e.ctaZh}</div>
+        </div>
+      </div>
+    </div>`;
+
+  showPage('detail');
+}
+</script>
+</body>
+</html>
